@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block contents %}
+    <div class="container container-cards-pf">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h1 class="panel-title">{% trans "API Tokens" %}</h1>
+            </div>
+            <div class="panel-body">
+                <p>{% trans "Create a personal API token to authenticate tcms-api over XML-RPC. Tokens can be valid for up to 6 months." %}</p>
+                <p>
+                    <a class="btn btn-primary" href="{% url 'api-token-create' %}">{% trans "Create token" %}</a>
+                </p>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Application" %}</th>
+                            <th>{% trans "Created" %}</th>
+                            <th>{% trans "Expires" %}</th>
+                            <th>{% trans "Scopes" %}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for authorized_token in authorized_tokens %}
+                            <tr>
+                                <td>{{ authorized_token.application.name }}</td>
+                                <td>{{ authorized_token.created }}</td>
+                                <td>{{ authorized_token.expires }}</td>
+                                <td>
+                                    {% for scope_name, scope_description in authorized_token.scopes.items %}
+                                        {{ scope_name }}{% if not forloop.last %}, {% endif %}
+                                    {% empty %}
+                                        {% trans "Full user permissions" %}
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'oauth2_provider:authorized-token-delete' authorized_token.pk %}">{% trans "Revoke" %}</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">{% trans "There are no API tokens yet." %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

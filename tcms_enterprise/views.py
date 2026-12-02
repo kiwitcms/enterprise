@@ -5,26 +5,44 @@
 # Licensed under GNU Affero General Public License v3 or later (AGPLv3+)
 # https://www.gnu.org/licenses/agpl-3.0.html
 
+import secrets
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import ObjectDoesNotExist
 from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
+from django.shortcuts import render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.views.generic import FormView, ListView
 from django.views.generic.base import View
 
 from django_tenants.utils import get_public_schema_name
+from oauth2_provider.models import (
+    get_access_token_model,
+    get_application_model,
+    set_token_value,
+)
 from tcms.kiwi_auth import views
 from tcms.rpc.registry import REGISTRY
 
 from tcms_tenants.utils import can_access, tenant_url
+from tcms_enterprise.forms import APITokenForm
 from tcms_enterprise.mcp_scopes import SCOPES
 from tcms_enterprise.mcp_server import MCPServer
 
 mcp_server = MCPServer(REGISTRY)
+
+AccessToken = get_access_token_model()
+Application = get_application_model()
+
+API_APPLICATION_PREFIX = "API token for "
 
 
 class LoginView(
@@ -117,4 +135,57 @@ class OAuthProtectedResource(View):  # pylint: disable=missing-permission-requir
                 "authorization_servers": [base],
                 "scopes_supported": list(SCOPES.values()),
             }
+        )
+
+
+class APITokenListView(  # pylint: disable=too-many-ancestors,missing-permission-required
+    LoginRequiredMixin, ListView
+):
+    template_name = "tcms_enterprise/api_tokens.html"
+    context_object_name = "authorized_tokens"
+
+    def get_queryset(self):
+        return (
+            AccessToken.objects.filter(
+                user=self.request.user,
+                application__name__startswith=API_APPLICATION_PREFIX,
+            )
+            .select_related("application")
+            .order_by("-created")
+        )
+
+
+class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permission-required
+    LoginRequiredMixin, FormView
+):
+    template_name = "tcms_enterprise/api_token_create.html"
+    form_class = APITokenForm
+
+    def form_valid(self, form):
+        validity = int(form.cleaned_data["validity"])
+        raw_token = secrets.token_urlsafe(48)
+
+        with transaction.atomic():
+            application = Application.objects.create(
+                name=f"{API_APPLICATION_PREFIX}{self.request.user.username} "
+                f"{timezone.now():%Y-%m-%d %H:%M:%S}",
+                user=self.request.user,
+                client_type=Application.CLIENT_CONFIDENTIAL,
+                authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
+                client_secret=secrets.token_urlsafe(48),
+            )
+            access_token = AccessToken(
+                user=self.request.user,
+                application=application,
+                expires=timezone.now() + timedelta(days=validity),
+                scope="",
+                resource=[self.request.build_absolute_uri("/xml-rpc/")],
+            )
+            set_token_value(access_token, raw_token)
+            access_token.save()
+
+        return render(
+            self.request,
+            "tcms_enterprise/api_token_created.html",
+            {"token": raw_token, "validity": validity},
         )

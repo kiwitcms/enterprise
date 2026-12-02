@@ -4,16 +4,25 @@
 # https://www.gnu.org/licenses/agpl-3.0.html
 
 import json
+import secrets
+
+from datetime import timedelta
 from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
 from django.urls import reverse
+from django.utils import timezone
 
+from django_tenants.utils import schema_context
+from oauth2_provider.models import get_access_token_model, get_application_model
 from parameterized import parameterized
 
-from tcms_tenants.tests import LoggedInTestCase
+from tcms_tenants.tests import LoggedInTestCase, UserFactory
 
 from tcms_enterprise.mcp_scopes import SCOPES
+
+AccessToken = get_access_token_model()
+Application = get_application_model()
 
 
 class TestOAuthProtectedResource(LoggedInTestCase):
@@ -111,3 +120,86 @@ class TestLoginView(LoggedInTestCase):
             parse_qs(location.query)["next"][0],
             f"/kiwitcms_tenants/go/to/{self.tenant.schema_name}/",
         )
+
+
+class TestAPITokens(LoggedInTestCase):
+    def create_token(self):
+        return self.client.post(reverse("api-token-create"), {"validity": "180"})
+
+    def test_create_token_binds_to_current_user(self):
+        response = self.create_token()
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        raw_token = response.context["token"]
+        access_token = AccessToken.objects.get(user=self.tester)
+
+        self.assertEqual(access_token.application.user, self.tester)
+        self.assertEqual(
+            access_token.application.client_type, Application.CLIENT_CONFIDENTIAL
+        )
+        self.assertEqual(
+            access_token.application.authorization_grant_type,
+            Application.GRANT_CLIENT_CREDENTIALS,
+        )
+        self.assertEqual(access_token.scope, "")
+        self.assertTrue(access_token.resource[0].endswith("/xml-rpc/"))
+        self.assertAlmostEqual(
+            (access_token.expires - timezone.now()).days, 180, delta=1
+        )
+        self.assertContains(response, raw_token)
+
+    def test_list_shows_only_current_users_api_tokens(self):
+        self.create_token()
+
+        other = UserFactory()
+        other_application = Application.objects.create(
+            name=f"API token for {other.username}",
+            user=other,
+            client_type=Application.CLIENT_CONFIDENTIAL,
+            authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
+        )
+        AccessToken.objects.create(
+            user=other,
+            application=other_application,
+            token=secrets.token_urlsafe(32),
+            expires=timezone.now() + timedelta(days=30),
+        )
+
+        mcp_application = Application.objects.create(
+            name="MCP token",
+            user=self.tester,
+            client_type=Application.CLIENT_CONFIDENTIAL,
+            authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
+        )
+        AccessToken.objects.create(
+            user=self.tester,
+            application=mcp_application,
+            token=secrets.token_urlsafe(32),
+            expires=timezone.now() + timedelta(days=30),
+        )
+
+        response = self.client.get(reverse("api-tokens"))
+
+        self.assertContains(response, f"API token for {self.tester.username}")
+        self.assertNotContains(response, f"API token for {other.username}")
+        self.assertNotContains(response, "MCP token")
+
+    def test_invalid_validity_is_rejected(self):
+        response = self.client.post(reverse("api-token-create"), {"validity": "365"})
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
+
+    def test_tokens_are_created_in_current_tenant(self):
+        self.create_token()
+
+        with schema_context("public"):
+            self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
+
+    def test_list_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("api-tokens"))
+
+        self.assertEqual(response.status_code, HTTPStatus.FOUND)
+        self.assertIn("/accounts/login/", response["Location"])

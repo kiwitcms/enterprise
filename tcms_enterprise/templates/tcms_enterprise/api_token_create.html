@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block contents %}
+    <div class="container container-cards-pf">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h1 class="panel-title">{% trans "Create API Token" %}</h1>
+            </div>
+            <div class="panel-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">{% trans "Create" %}</button>
+                    <a class="btn btn-default" href="{% url 'api-tokens' %}">{% trans "Cancel" %}</a>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

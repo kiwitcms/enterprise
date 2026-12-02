@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block contents %}
+    <div class="container container-cards-pf">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h1 class="panel-title">{% trans "API Token Created" %}</h1>
+            </div>
+            <div class="panel-body">
+                <p>{% blocktrans %}Copy this token now. It will not be shown again. It is valid for {{ validity }} days.{% endblocktrans %}</p>
+                <pre><code>{{ token }}</code></pre>
+                <p>{% trans "Add it to ~/.tcms.conf:" %}</p>
+                <pre>[tcms]
+url = https://your-kiwi-tcms-host/xml-rpc/
+token = {{ token }}</pre>
+                <a class="btn btn-primary" href="{% url 'api-tokens' %}">{% trans "Back to API Tokens" %}</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
