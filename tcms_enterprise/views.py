@@ -16,7 +16,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import ObjectDoesNotExist
 from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
-from django.shortcuts import render
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -184,7 +184,7 @@ class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permissi
             set_token_value(access_token, raw_token)
             access_token.save()
 
-        return render(
+        return TemplateResponse(
             self.request,
             "tcms_enterprise/api_token_created.html",
             {"token": raw_token, "validity": validity},
