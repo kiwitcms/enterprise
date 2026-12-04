@@ -20,7 +20,7 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.views.generic import FormView, ListView
+from django.views.generic import FormView
 from django.views.generic.base import View
 
 from django_tenants.utils import get_public_schema_name
@@ -135,23 +135,6 @@ class OAuthProtectedResource(View):  # pylint: disable=missing-permission-requir
                 "authorization_servers": [base],
                 "scopes_supported": list(SCOPES.values()),
             }
-        )
-
-
-class APITokenListView(  # pylint: disable=too-many-ancestors,missing-permission-required
-    LoginRequiredMixin, ListView
-):
-    template_name = "tcms_enterprise/api_tokens.html"
-    context_object_name = "authorized_tokens"
-
-    def get_queryset(self):
-        return (
-            AccessToken.objects.filter(
-                user=self.request.user,
-                application__name__startswith=API_APPLICATION_PREFIX,
-            )
-            .select_related("application")
-            .order_by("-created")
         )
 
 

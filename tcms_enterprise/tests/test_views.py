@@ -4,9 +4,6 @@
 # https://www.gnu.org/licenses/agpl-3.0.html
 
 import json
-import secrets
-
-from datetime import timedelta
 from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
@@ -17,7 +14,7 @@ from django_tenants.utils import schema_context
 from oauth2_provider.models import get_access_token_model, get_application_model
 from parameterized import parameterized
 
-from tcms_tenants.tests import LoggedInTestCase, UserFactory
+from tcms_tenants.tests import LoggedInTestCase
 
 from tcms_enterprise.mcp_scopes import SCOPES
 
@@ -148,42 +145,6 @@ class TestAPITokens(LoggedInTestCase):
         )
         self.assertContains(response, raw_token)
 
-    def test_list_shows_only_current_users_api_tokens(self):
-        self.create_token()
-
-        other = UserFactory()
-        other_application = Application.objects.create(
-            name=f"API token for {other.username}",
-            user=other,
-            client_type=Application.CLIENT_CONFIDENTIAL,
-            authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
-        )
-        AccessToken.objects.create(
-            user=other,
-            application=other_application,
-            token=secrets.token_urlsafe(32),
-            expires=timezone.now() + timedelta(days=30),
-        )
-
-        mcp_application = Application.objects.create(
-            name="MCP token",
-            user=self.tester,
-            client_type=Application.CLIENT_CONFIDENTIAL,
-            authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
-        )
-        AccessToken.objects.create(
-            user=self.tester,
-            application=mcp_application,
-            token=secrets.token_urlsafe(32),
-            expires=timezone.now() + timedelta(days=30),
-        )
-
-        response = self.client.get(reverse("api-tokens"))
-
-        self.assertContains(response, f"API token for {self.tester.username}")
-        self.assertNotContains(response, f"API token for {other.username}")
-        self.assertNotContains(response, "MCP token")
-
     def test_invalid_validity_is_rejected(self):
         response = self.client.post(reverse("api-token-create"), {"validity": "365"})
 
@@ -196,10 +157,10 @@ class TestAPITokens(LoggedInTestCase):
         with schema_context("public"):
             self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
 
-    def test_list_requires_login(self):
+    def test_create_requires_login(self):
         self.client.logout()
 
-        response = self.client.get(reverse("api-tokens"))
+        response = self.client.get(reverse("api-token-create"))
 
         self.assertEqual(response.status_code, HTTPStatus.FOUND)
         self.assertIn("/accounts/login/", response["Location"])

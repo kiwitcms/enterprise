@@ -49,7 +49,6 @@ urlpatterns = (
     url_overrides
     + urlpatterns
     + [
-        re_path(r"^api-tokens/$", views.APITokenListView.as_view(), name="api-tokens"),
         re_path(
             r"^api-tokens/create/$",
             views.APITokenCreateView.as_view(),

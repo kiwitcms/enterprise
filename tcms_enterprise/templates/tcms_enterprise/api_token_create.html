@@ -11,7 +11,7 @@
                     {% csrf_token %}
                     {{ form.as_p }}
                     <button type="submit" class="btn btn-primary">{% trans "Create" %}</button>
-                    <a class="btn btn-default" href="{% url 'api-tokens' %}">{% trans "Cancel" %}</a>
+                    <a class="btn btn-default" href="{% url 'oauth2_provider:authorized-token-list' %}">{% trans "Cancel" %}</a>
                 </form>
             </div>
         </div>
