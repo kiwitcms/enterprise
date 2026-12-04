@@ -125,6 +125,11 @@ class TestAPITokens(LoggedInTestCase):
             reverse("api-token-create"), {"name": "demo-token", "validity": "180"}
         )
 
+    def test_default_validity_is_seven_days(self):
+        response = self.client.get(reverse("api-token-create"))
+
+        self.assertEqual(response.context["form"].initial["validity"], 7)
+
     def test_create_token_binds_to_current_user(self):
         response = self.create_token()
 

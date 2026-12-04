@@ -25,6 +25,6 @@ class APITokenForm(forms.Form):
     )
     validity = forms.ChoiceField(
         choices=API_TOKEN_VALIDITY_CHOICES,
-        initial=180,
+        initial=7,
         label=_("Validity"),
     )
