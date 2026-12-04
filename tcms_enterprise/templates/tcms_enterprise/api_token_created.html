@@ -12,12 +12,11 @@ https://www.gnu.org/licenses/agpl-3.0.html
 
 {% block contents %}
     <div class="container container-cards-pf">
-        <h1>{% trans "API token created" %}</h1>
         <div class="panel panel-default">
             <div class="panel-body">
                 <p>{% blocktrans %}Copy this token now. It will not be shown again. It is valid for {{ validity }} days.{% endblocktrans %}</p>
                 <pre><code>{{ token }}</code></pre>
-                <p>{% blocktrans %}See the <a href="https://tcms-api.readthedocs.io/en/latest/modules/tcms_api.html">tcms-api documentation</a> for client configuration instructions.{% endblocktrans %}</p>
+                <p>{% blocktrans %}See the <a href="https://tcms-api.readthedocs.io/en/latest/modules/tcms_api.html">documentation</a> for more information.{% endblocktrans %}</p>
             </div>
         </div>
     </div>
