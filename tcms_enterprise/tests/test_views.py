@@ -121,7 +121,9 @@ class TestLoginView(LoggedInTestCase):
 
 class TestAPITokens(LoggedInTestCase):
     def create_token(self):
-        return self.client.post(reverse("api-token-create"), {"validity": "180"})
+        return self.client.post(
+            reverse("api-token-create"), {"name": "demo-token", "validity": "180"}
+        )
 
     def test_create_token_binds_to_current_user(self):
         response = self.create_token()
@@ -131,6 +133,7 @@ class TestAPITokens(LoggedInTestCase):
         access_token = AccessToken.objects.get(user=self.tester)
 
         self.assertEqual(access_token.application.user, self.tester)
+        self.assertEqual(access_token.application.name, "API token for demo-token")
         self.assertEqual(
             access_token.application.client_type, Application.CLIENT_CONFIDENTIAL
         )
@@ -146,7 +149,9 @@ class TestAPITokens(LoggedInTestCase):
         self.assertContains(response, raw_token)
 
     def test_invalid_validity_is_rejected(self):
-        response = self.client.post(reverse("api-token-create"), {"validity": "365"})
+        response = self.client.post(
+            reverse("api-token-create"), {"name": "demo-token", "validity": "365"}
+        )
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
