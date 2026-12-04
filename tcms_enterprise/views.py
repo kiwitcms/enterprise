@@ -144,11 +144,17 @@ class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permissi
 
     def form_valid(self, form):
         validity = int(form.cleaned_data["validity"])
+        created = timezone.now()
+        expires = created + timedelta(days=validity)
         raw_token = secrets.token_urlsafe(48)
 
         with transaction.atomic():
             application = Application.objects.create(
-                name=f"API token for {form.cleaned_data['name']}",
+                name=(
+                    f"API token for {form.cleaned_data['name']}, "
+                    f"created {created:%Y %b %d}, "
+                    f"expires {expires:%Y %b %d %H:%M:%S}"
+                ),
                 user=self.request.user,
                 client_type=Application.CLIENT_CONFIDENTIAL,
                 authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
@@ -157,7 +163,7 @@ class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permissi
             access_token = AccessToken(
                 user=self.request.user,
                 application=application,
-                expires=timezone.now() + timedelta(days=validity),
+                expires=expires,
                 scope="",
                 resource=[self.request.build_absolute_uri("/xml-rpc/")],
             )

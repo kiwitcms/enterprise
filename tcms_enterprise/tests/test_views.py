@@ -138,7 +138,15 @@ class TestAPITokens(LoggedInTestCase):
         access_token = AccessToken.objects.get(user=self.tester)
 
         self.assertEqual(access_token.application.user, self.tester)
-        self.assertEqual(access_token.application.name, "API token for demo-token")
+        self.assertTrue(
+            access_token.application.name.startswith(
+                "API token for demo-token, created "
+            )
+        )
+        self.assertIn(
+            f"expires {access_token.expires:%Y %b %d %H:%M:%S}",
+            access_token.application.name,
+        )
         self.assertEqual(
             access_token.application.client_type, Application.CLIENT_CONFIDENTIAL
         )
