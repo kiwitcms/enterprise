@@ -42,8 +42,8 @@ https://www.gnu.org/licenses/agpl-3.0.html
                 </div>
             </div>
 
+            <a class="btn btn-danger btn-lg" href="{% url 'oauth2_provider:authorized-token-list' %}">{% trans "Cancel" %}</a>
             <button type="submit" class="btn btn-default btn-lg">{% trans "Save" %}</button>
-            <a class="btn btn-default btn-lg" href="{% url 'oauth2_provider:authorized-token-list' %}">{% trans "Cancel" %}</a>
         </form>
     </div>
 {% endblock %}
