@@ -33,7 +33,7 @@ from tcms.kiwi_auth import views
 from tcms.rpc.registry import REGISTRY
 
 from tcms_tenants.utils import can_access, tenant_url
-from tcms_enterprise.forms import API_APPLICATION_PREFIX, APITokenForm
+from tcms_enterprise.forms import APITokenForm
 from tcms_enterprise.mcp_scopes import SCOPES
 from tcms_enterprise.mcp_server import MCPServer
 
@@ -148,7 +148,7 @@ class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permissi
 
         with transaction.atomic():
             application = Application.objects.create(
-                name=f"{API_APPLICATION_PREFIX}{form.cleaned_data['name']}",
+                name=f"API token for {form.cleaned_data['name']}",
                 user=self.request.user,
                 client_type=Application.CLIENT_CONFIDENTIAL,
                 authorization_grant_type=Application.GRANT_CLIENT_CREDENTIALS,
