@@ -118,11 +118,6 @@ class TestLoginView(LoggedInTestCase):
 
 
 class TestAPITokens(LoggedInTestCase):
-    def create_token(self):
-        return self.client.post(
-            reverse("api-token-create"), {"name": "demo-token", "validity": "180"}
-        )
-
     def test_default_validity_is_seven_days(self):
         response = self.client.get(reverse("api-token-create"))
 
@@ -137,7 +132,9 @@ class TestAPITokens(LoggedInTestCase):
         self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
 
     def test_tokens_are_created_in_current_tenant(self):
-        self.create_token()
+        self.client.post(
+            reverse("api-token-create"), {"name": "demo-token", "validity": "180"}
+        )
 
         with schema_context(self.tenant.schema_name):
             access_token = AccessToken.objects.get(user=self.tester)
