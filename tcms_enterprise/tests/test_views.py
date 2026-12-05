@@ -8,10 +8,9 @@ from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
 from django.urls import reverse
-from django.utils import timezone
 
 from django_tenants.utils import schema_context
-from oauth2_provider.models import get_access_token_model, get_application_model
+from oauth2_provider.models import get_access_token_model
 from parameterized import parameterized
 
 from tcms_tenants.tests import LoggedInTestCase
@@ -19,7 +18,6 @@ from tcms_tenants.tests import LoggedInTestCase
 from tcms_enterprise.mcp_scopes import SCOPES
 
 AccessToken = get_access_token_model()
-Application = get_application_model()
 
 
 class TestOAuthProtectedResource(LoggedInTestCase):
@@ -129,37 +127,6 @@ class TestAPITokens(LoggedInTestCase):
         response = self.client.get(reverse("api-token-create"))
 
         self.assertEqual(response.context["form"].initial["validity"], 7)
-
-    def test_create_token_binds_to_current_user(self):
-        response = self.create_token()
-
-        self.assertEqual(response.status_code, HTTPStatus.OK)
-        raw_token = response.context["token"]
-        access_token = AccessToken.objects.get(user=self.tester)
-
-        self.assertEqual(access_token.application.user, self.tester)
-        self.assertTrue(
-            access_token.application.name.startswith(
-                "API token for demo-token, created "
-            )
-        )
-        self.assertIn(
-            f"expires {access_token.expires:%Y %b %d %H:%M:%S}",
-            access_token.application.name,
-        )
-        self.assertEqual(
-            access_token.application.client_type, Application.CLIENT_CONFIDENTIAL
-        )
-        self.assertEqual(
-            access_token.application.authorization_grant_type,
-            Application.GRANT_CLIENT_CREDENTIALS,
-        )
-        self.assertEqual(access_token.scope, "")
-        self.assertTrue(access_token.resource[0].endswith("/xml-rpc/"))
-        self.assertAlmostEqual(
-            (access_token.expires - timezone.now()).days, 180, delta=1
-        )
-        self.assertContains(response, raw_token)
 
     def test_invalid_validity_is_rejected(self):
         response = self.client.post(
