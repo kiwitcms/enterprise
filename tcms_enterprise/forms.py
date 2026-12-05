@@ -7,9 +7,8 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 
-class APITokenForm(forms.Form):
+class APITokenForm(forms.Form):  # pylint: disable=must-inherit-from-model-form
     name = forms.CharField(
-        label=_("Name"),
         max_length=200,
         widget=forms.TextInput(attrs={"placeholder": _("describe purpose")}),
     )
@@ -22,5 +21,4 @@ class APITokenForm(forms.Form):
             (180, _("180 days")),
         ),
         initial=7,
-        label=_("Validity"),
     )
