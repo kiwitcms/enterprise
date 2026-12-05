@@ -153,4 +153,4 @@ class TestAPITokens(LoggedInTestCase):
         response = self.client.get(reverse("api-token-create"))
 
         self.assertEqual(response.status_code, HTTPStatus.FOUND)
-        self.assertIn("/accounts/login/", response["Location"])
+        self.assertIn(reverse("tcms-login"), response["Location"])
