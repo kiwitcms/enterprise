@@ -22,7 +22,7 @@ https://www.gnu.org/licenses/agpl-3.0.html
                     <div class="input-group">
                         <span class="input-group-addon">{% trans "API token for" %}</span>
                         <input type="text" id="id_name" maxlength="{{ form.fields.name.max_length }}"
-                               placeholder="{% trans 'describe purpose' %}"
+                               placeholder="{{ form.name.field.widget.attrs.placeholder }}"
                                name="name" value="{{ form.name.value|default:'' }}"
                                class="form-control" required>
                     </div>
