@@ -172,6 +172,14 @@ class TestAPITokens(LoggedInTestCase):
     def test_tokens_are_created_in_current_tenant(self):
         self.create_token()
 
+        with schema_context(self.tenant.schema_name):
+            access_token = AccessToken.objects.get(user=self.tester)
+            self.assertIsNotNone(access_token)
+
+            resource = urlsplit(access_token.resource[0])
+            self.assertEqual(resource.netloc, self.tenant.get_primary_domain().domain)
+            self.assertEqual(resource.path, reverse("xml-rpc"))
+
         with schema_context("public"):
             self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
 

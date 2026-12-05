@@ -14,10 +14,13 @@ from django.views.generic import RedirectView
 from oauth2_provider import urls as oauth2_urls
 from oauth2_provider import views as oauth2_views
 
+from tcms.rpc.views import xml_rpc_server
 from tcms.urls import urlpatterns
 from tcms_enterprise import views
 
 url_overrides = [
+    # named alias so callers can reverse() the XML-RPC endpoint
+    re_path(r"^xml-rpc/$", xml_rpc_server.view, name="xml-rpc"),
     re_path(
         r"^admin/login/",
         RedirectView.as_view(url="/accounts/login/", permanent=True),
