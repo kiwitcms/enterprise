@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% comment %}
+Copyright (c) 2026 Alexander Todorov <atodorov@otb.bg>
+
+Licensed under GNU Affero General Public License v3 or later (AGPLv3+)
+https://www.gnu.org/licenses/agpl-3.0.html
+{% endcomment %}
+
+{% block title %}{% trans "API token created" %}{% endblock %}
+
+{% block contents %}
+    <div class="container container-cards-pf">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <p>{% blocktrans %}Copy this token now. It will not be shown again. It is valid for {{ validity }} days.{% endblocktrans %}</p>
+                <pre><code>{{ token }}</code></pre>
+                <p>{% blocktrans %}See the <a href="https://tcms-api.readthedocs.io/en/latest/modules/tcms_api.html">documentation</a> for more information.{% endblocktrans %}</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

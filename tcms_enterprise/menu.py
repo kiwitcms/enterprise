@@ -17,6 +17,11 @@ MENU_ITEMS = [
             ),
             (_("Context for LLMs"), "/static/api/llms.txt"),
             (_("OpenAPI schema"), "/static/api/openapi.json"),
+            (
+                _("Authorized Tokens"),
+                reverse_lazy("oauth2_provider:authorized-token-list"),
+            ),
+            (_("Create Token"), reverse_lazy("api-token-create")),
         ],
     ),
     (

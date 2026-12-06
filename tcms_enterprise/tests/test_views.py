@@ -9,11 +9,15 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.urls import reverse
 
+from django_tenants.utils import schema_context
+from oauth2_provider.models import get_access_token_model
 from parameterized import parameterized
 
 from tcms_tenants.tests import LoggedInTestCase
 
 from tcms_enterprise.mcp_scopes import SCOPES
+
+AccessToken = get_access_token_model()
 
 
 class TestOAuthProtectedResource(LoggedInTestCase):
@@ -111,3 +115,42 @@ class TestLoginView(LoggedInTestCase):
             parse_qs(location.query)["next"][0],
             f"/kiwitcms_tenants/go/to/{self.tenant.schema_name}/",
         )
+
+
+class TestAPITokens(LoggedInTestCase):
+    def test_default_validity_is_seven_days(self):
+        response = self.client.get(reverse("api-token-create"))
+
+        self.assertEqual(response.context["form"].fields["validity"].initial, 7)
+
+    def test_invalid_validity_is_rejected(self):
+        response = self.client.post(
+            reverse("api-token-create"), {"name": "demo-token", "validity": "365"}
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
+
+    def test_tokens_are_created_in_current_tenant(self):
+        self.client.post(
+            reverse("api-token-create"), {"name": "demo-token", "validity": "180"}
+        )
+
+        with schema_context(self.tenant.schema_name):
+            access_token = AccessToken.objects.get(user=self.tester)
+            self.assertIsNotNone(access_token)
+
+            resource = urlsplit(access_token.resource[0])
+            self.assertEqual(resource.netloc, self.tenant.get_primary_domain().domain)
+            self.assertEqual(resource.path, reverse("xml-rpc"))
+
+        with schema_context("public"):
+            self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
+
+    def test_create_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("api-token-create"))
+
+        self.assertEqual(response.status_code, HTTPStatus.FOUND)
+        self.assertIn(reverse("tcms-login"), response["Location"])
