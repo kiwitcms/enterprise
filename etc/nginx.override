@@ -55,7 +55,7 @@ http {
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
 
-    map $request_uri $limit_key {
+    map $uri $limit_key {
         default "";
         ~^/accounts/ $binary_remote_addr;
     }
