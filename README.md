@@ -180,6 +180,24 @@ the `make` and `docker` commands, the `wheel` and `twine` Python packages.
 Changelog
 ---------
 
+### v17.4-mt
+
+- Based on Kiwi TCMS v17.4
+- Update django-oauth-toolkit from 3.4.1 to 3.4.2
+- Update django-ses from 4.9.1 to 4.10.0
+- Update kiwitcms-tenants from 4.13.0 to 4.14.0
+- Update sentry-sdk from 2.75.0 to 3.0.2
+- Update social-auth-app-django from 8.1.0 to 8.2.0
+- Add API token management. New tokens default to 7 days validity
+- Add `auth_allowed` to the social auth pipeline and document
+  `SOCIAL_AUTH_WHITELISTED_DOMAINS` / `SOCIAL_AUTH_WHITELISTED_EMAILS`
+  settings
+- Add util-linux-core inside container, provides the ``umount`` command
+- Assign the name ``kiwitcms`` to the existing uid 1001 inside container
+- Document example usage of mount-s3 command
+- Use normalized `$uri` inside NGINX config
+
+
 ### v17.3-mt
 
 - Based on Kiwi TCMS v17.3
