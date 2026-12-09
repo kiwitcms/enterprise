@@ -150,6 +150,11 @@ jobs:
           EOF
           sudo apt-get install firefox firefox-geckodriver
 
+    - name: Generate test secret
+      if: matrix.command == 'test-docker-image'
+      run: |
+        echo "KIWI_SECRET_KEY=$(uuidgen)" >> "$GITHUB_ENV"
+
     - name: Build intermediary kiwitcms/kiwitcms image
       if: matrix.command == 'test-docker-image'
       env:
