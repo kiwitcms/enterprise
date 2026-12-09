@@ -74,6 +74,13 @@ system, dubbed *Enterprise Edition*, which contains the following changes:
   - [sentry-sdk](https://docs.sentry.io/platforms/python/integrations/django/) - automatic error reporting with Sentry
   - [social-auth-app-django](https://github.com/python-social-auth/social-app-django) -
     extra [authentication backends](http://python-social-auth.readthedocs.io/en/latest/backends/index.html#supported-backends)
+    - `SOCIAL_AUTH_WHITELISTED_DOMAINS` - list of domains allowed to login via OAuth,
+      e.g. `["company.com"]`; **default: []** which allows all domains
+    - `SOCIAL_AUTH_WHITELISTED_EMAILS` - list of email addresses allowed to login via
+      OAuth; **default: []** which allows all email addresses
+    - Leave both lists empty to preserve the default behavior. When either list is
+      non-empty, an OAuth user must match an entry in one of the non-empty lists to
+      be allowed to login
   - [django-python3-ldap](https://github.com/etianen/django-python3-ldap) -
     LDAP authentication backend
   - [Let's Encrypt certbot](https://certbot.eff.org/)
