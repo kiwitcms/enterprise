@@ -72,6 +72,7 @@ SOCIAL_AUTH_PIPELINE = [
     "social_core.pipeline.social_auth.social_details",
     "social_core.pipeline.social_auth.social_names",
     "tcms_enterprise.pipeline.email_is_required",
+    "social_core.pipeline.social_auth.auth_allowed",
     "social_core.pipeline.social_auth.social_uid",
     "social_core.pipeline.social_auth.social_user",
     "social_core.pipeline.user.get_username",
@@ -83,6 +84,10 @@ SOCIAL_AUTH_PIPELINE = [
     "tcms_enterprise.pipeline.initiate_defaults",
 ]
 SOCIAL_AUTH_GITHUB_SCOPE = ["user:email"]
+
+# allow oauth logins only from
+SOCIAL_AUTH_WHITELISTED_DOMAINS = []
+SOCIAL_AUTH_WHITELISTED_EMAILS  = []
 
 # https://python-social-auth.readthedocs.io/en/latest/configuration/django.html#quickstart
 if (
