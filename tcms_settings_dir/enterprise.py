@@ -87,7 +87,7 @@ SOCIAL_AUTH_GITHUB_SCOPE = ["user:email"]
 
 # allow oauth logins only from
 SOCIAL_AUTH_WHITELISTED_DOMAINS = []
-SOCIAL_AUTH_WHITELISTED_EMAILS  = []
+SOCIAL_AUTH_WHITELISTED_EMAILS = []
 
 # https://python-social-auth.readthedocs.io/en/latest/configuration/django.html#quickstart
 if (
