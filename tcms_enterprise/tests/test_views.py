@@ -144,6 +144,10 @@ class TestAPITokens(LoggedInTestCase):
             self.assertEqual(resource.netloc, self.tenant.get_primary_domain().domain)
             self.assertEqual(resource.path, reverse("xml-rpc"))
 
+            resource = urlsplit(access_token.resource[1])
+            self.assertEqual(resource.netloc, self.tenant.get_primary_domain().domain)
+            self.assertEqual(resource.path, reverse("json-rpc"))
+
         with schema_context("public"):
             self.assertFalse(AccessToken.objects.filter(user=self.tester).exists())
 

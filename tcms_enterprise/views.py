@@ -165,7 +165,10 @@ class APITokenCreateView(  # pylint: disable=too-many-ancestors,missing-permissi
                 application=application,
                 expires=expires,
                 scope="",
-                resource=[self.request.build_absolute_uri(reverse("xml-rpc"))],
+                resource=[
+                    self.request.build_absolute_uri(reverse("xml-rpc")),
+                    self.request.build_absolute_uri(reverse("json-rpc")),
+                ],
             )
             set_token_value(access_token, raw_token)
             access_token.save()
