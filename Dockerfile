@@ -10,10 +10,17 @@ FROM hub.kiwitcms.eu/kiwitcms/version:$KIWI_VERSION
 USER 0
 COPY ./etc/pki/rpm-gpg/* /etc/pki/rpm-gpg/
 COPY ./etc/yum.repos.d/* /etc/yum.repos.d/
-RUN microdnf -y --nodocs install augeas-libs fuse-libs psmisc restic util-linux-core xmlsec1 xmlsec1-openssl && \
+RUN --mount=type=secret,id=PKG_TOKEN,env=PKG_TOKEN \
+    echo "$PKG_TOKEN" > /etc/dnf/vars/pkg_token && \
+    microdnf -y --nodocs install augeas-libs fuse-libs postgresql postgresql17 postgresql18 postgresql19 psmisc restic util-linux-core xmlsec1 xmlsec1-openssl && \
     rpm -Uhv --excludedocs https://s3.amazonaws.com/mountpoint-s3-release/latest/$(uname -m | sed s/aarch64/arm64/)/mount-s3.rpm && \
     microdnf -y --nodocs update && \
-    microdnf clean all
+    microdnf clean all && \
+    rm -f /etc/dnf/vars/pkg_token
+
+RUN mkdir -p /usr/pgsql-16/bin && \
+    ln -s /usr/bin/psql    /usr/pgsql-16/bin/psql && \
+    ln -s /usr/bin/pg_dump /usr/pgsql-16/bin/pg_dump
 
 HEALTHCHECK CMD [ -d /proc/$(cat /tmp/nginx.pid) ] && [ -d /proc/$(cat /tmp/kiwitcms.pid) ]
 

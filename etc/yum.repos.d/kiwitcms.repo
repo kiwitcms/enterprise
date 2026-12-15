@@ -1,0 +1,5 @@
+[kiwitcms]
+name=Kiwi TCMS Private Repo
+baseurl=https://$pkg_token@pkg.kiwitcms.eu/yum/
+enabled=1
+gpgcheck=0
