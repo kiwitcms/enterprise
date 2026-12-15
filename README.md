@@ -22,12 +22,16 @@ system, dubbed *Enterprise Edition*, which contains the following changes:
         ```
     ```
 * Add-ons:
-  - [django-ses](https://github.com/django-ses/django-ses) - Amazon SES email backend
-  - [django-storages](https://github.com/jschneier/django-storages) - storage backends
+  - [certbot](https://certbot.eff.org/) - for working with Let's Encrypt SSL certificates
+    and the helper command `/Kiwi/bin/lets-encrypt`
   - [dj-database-url](https://github.com/jacobian/dj-database-url) - DB configuration
     via the `DATABASE_URL` environment variable
   - [django-oauth-toolkit](https://django-oauth-toolkit.readthedocs.io/) - OAuth 2.1
     authorization server for the MCP endpoint
+  - [django-python3-ldap](https://github.com/etianen/django-python3-ldap) -
+    LDAP authentication backend
+  - [django-ses](https://github.com/django-ses/django-ses) - Amazon SES email backend
+  - [django-storages](https://github.com/jschneier/django-storages) - storage backends
   - [kiwitcms-github-app](https://github.com/kiwitcms/github-app/) - extra integration
     with GitHub
   - [kiwitcms-tenants](https://github.com/kiwitcms/tenants/) - multi-tenant support
@@ -69,6 +73,22 @@ system, dubbed *Enterprise Edition*, which contains the following changes:
     $ ls -l /Kiwi/mnt/
     $ umount /Kiwi/mnt/
     ```
+  - [pg_dump](https://www.postgresql.org/docs/19/app-pgdump.html),
+    [psql](https://www.postgresql.org/docs/current/app-psql.html) binaries in multiple versions:
+
+    ```
+    /usr/pgsql-16/bin/psql
+    /usr/pgsql-16/bin/pg_dump
+
+    /usr/pgsql-17/bin/psql
+    /usr/pgsql-17/bin/pg_dump
+
+    /usr/pgsql-18/bin/psql
+    /usr/pgsql-18/bin/pg_dump
+
+    /usr/pgsql-19/bin/psql
+    /usr/pgsql-19/bin/pg_dump
+    ```
   - [psycopg-pool](https://www.psycopg.org/psycopg3/docs/advanced/pool.html) - support for Postgres connection pools
   - [restic](https://restic.readthedocs.io/) - fast and secure backup program
   - [sentry-sdk](https://docs.sentry.io/platforms/python/integrations/django/) - automatic error reporting with Sentry
@@ -81,9 +101,6 @@ system, dubbed *Enterprise Edition*, which contains the following changes:
     - Leave both lists empty to preserve the default behavior. When either list is
       non-empty, an OAuth user must match an entry in one of the non-empty lists to
       be allowed to login
-  - [django-python3-ldap](https://github.com/etianen/django-python3-ldap) -
-    LDAP authentication backend
-  - [Let's Encrypt certbot](https://certbot.eff.org/)
 * Supported environment variables, configurable on the container:
   - `DATABASE_URL` - short-hand database connection configuration, according to this
     [this URL schema](https://github.com/jazzband/dj-database-url#url-schema); Replaces individual
