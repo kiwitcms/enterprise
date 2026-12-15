@@ -340,6 +340,15 @@ class TestMCPServer(LoggedInTestCase):  # pylint: disable=too-many-public-method
         self.assertIn("TestRun.update", names)
         self.assertIn("TestRun.remove", names)
 
+    def test_tools_list_should_return_cache_hints(self):
+        response = self.call("tools/list")
+        self.assertEqual(response["result"]["ttlMs"], 0)
+        self.assertEqual(response["result"]["cacheScope"], "private")
+
+        response = self.call("tools/list", bearer_token=self.bearer_token)
+        self.assertEqual(response["result"]["ttlMs"], 0)
+        self.assertEqual(response["result"]["cacheScope"], "private")
+
     def test_tools_list_should_filter_by_granted_scopes(self):
         response = self.call("tools/list", bearer_token=self.bearer_token)
         names = []
