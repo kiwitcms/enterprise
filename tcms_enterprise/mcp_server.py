@@ -298,7 +298,7 @@ class MCPServer(RpcServer):
         if request is None or getattr(request, "access_token", None) is None:
             # unauthenticated discovery: advertise the full catalog, the client
             # authenticates before calling any tool
-            return {"tools": tools}
+            return {"tools": tools, "ttlMs": 0, "cacheScope": "private"}
 
         granted = self.granted_scopes(request)
         visible = []
@@ -307,7 +307,7 @@ class MCPServer(RpcServer):
             if has_required_scopes(required_scopes(method), granted):
                 visible.append(tool)
 
-        return {"tools": visible}
+        return {"tools": visible, "ttlMs": 0, "cacheScope": "private"}
 
     def tools_call(  # pylint: disable=too-many-return-statements
         self, name, arguments=None, mcp_context=None, **kwargs
