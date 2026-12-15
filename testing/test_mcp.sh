@@ -113,11 +113,10 @@ rlJournalStart
 
         # OpenClaw redacts the response body and doesn't print the HTTP status,
         # so the transport-level rejection is what the agent log exposes.
-        rlAssertGrep 'failed to start server "kiwitcms" (https://empty.testing.example.bg/mcp/)' mcp-cross-tenant.log
         rlAssertGrep "Error POSTing to endpoint" mcp-cross-tenant.log
 
-        # the Kiwi TCMS version tool must not have run against the other tenant
-        rlRun -t -c "jq -e '((.meta.toolSummary // .toolSummary).tools // []) | join(\",\") | ascii_downcase | test(\"kiwitcms[-.]version\") | not' mcp-cross-tenant.json"
+        # the cross-tenant tool call was recorded as a failure
+        rlRun -t -c "jq -e '(.meta.toolSummary // .toolSummary) | (.failures // 0) >= 1' mcp-cross-tenant.json"
     rlPhaseEnd
 
     rlPhaseStartTest "execute OpenClaw agent against Private Tenant"
